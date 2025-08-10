@@ -7,7 +7,7 @@ from django.contrib.auth import authenticate,login,logout
 from django.contrib.auth.hashers import check_password
 from todo_app import models
 from todo_app.models import TODO
-
+from django.contrib.auth.decorators import login_required
 # Create your views here.
 def signup(request):
     if request.method == 'POST':
@@ -80,7 +80,7 @@ def login_view(request):
             messages.error(request, "Sorry! Incorrect password")
 
     return render(request, "todo_app/login.html")
-
+@login_required(login_url='/login')
 def todo(request):
     if request.method == 'POST':
         title=request.POST.get('title')
@@ -94,7 +94,7 @@ def todo(request):
     
     res=models.TODO.objects.filter(user=request.user).order_by('-date')
     return render(request, 'todo_app/todo.html',{'res':res,})
-
+@login_required(login_url='/login')
 def edit_todo(request,srno):
     if request.method == "POST":
         title= request.POST.get('title')
@@ -108,12 +108,12 @@ def edit_todo(request,srno):
     
     obj = models.TODO.objects.get(srno= srno)
     return render(request, 'todo_app/edit_todo.html',{'obj':obj})
-
+@login_required(login_url='/login')
 def delete_todo(request,srno):
     obj = models.TODO.objects.get(srno=srno)
     obj.delete()
     return redirect('/todopage')
-
+@login_required(login_url='/login')
 def signout (request):
     logout(request)
     return redirect('/login')
